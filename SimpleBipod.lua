@@ -2,7 +2,7 @@ behaviour("SimpleBipod")
 
 -- Keys:
 --   raycastDistance            (float)  : Leg length in meters, from BipodObject down to the feet, never above 0.4
---   detectionDelay             (float)  : Seconds to aim, stand still and have a surface under the legs before deploying
+--   deployKeybind              (string) : Lowercase keybind of the key that deploys the bipod and folds it again
 --   bipodKickbackMultiplier    (float)  : Multiplier applied to recoilBaseKickback and recoilRandomKickback while deployed
 --   bipodSnapMultiplier        (float)  : Multiplier applied to recoilSnapMagnitude while deployed
 --   bipodSpreadMultiplier      (float)  : Multiplier applied to followupSpread maxSpreadAim and maxSpreadHip while deployed
@@ -27,8 +27,6 @@ function SimpleBipod:Start()
 
     self.isMounted = false
     self.isLockOwned = false
-    self.mountSince = nil
-    self.lastAimTime = -math.huge
     self.offsetWeight = 0
     self.eyeOffset = Vector3.zero
     self.weaponOffset = Vector3.zero
@@ -50,16 +48,11 @@ function SimpleBipod:Update()
     end
     if not self.anchor or not self.weapon.isUnholstered then return end
 
-    local subWeapon = self.weapon.activeSubWeapon
-    if subWeapon.isAiming or subWeapon.isReloading then
-        self.lastAimTime = Time.time
+    if self.isMounted and self:ShouldUnmount() then
+        self:Unmount()
     end
-    if self.isMounted then
-        if self:ShouldUnmount() then
-            self:Unmount()
-        end
-    else
-        self:UpdateMountEntry(subWeapon)
+    if Input.GetKeyDown(self.deployKeybind) then
+        self:ToggleMount()
     end
 end
 
@@ -85,7 +78,6 @@ function SimpleBipod:OnDisable()
         self.offsetWeight = 0
         self:ApplyOffset(Vector3.zero, Vector3.zero)
     end
-    self.mountSince = nil
 end
 
 function SimpleBipod:FindAnchor()
@@ -98,7 +90,7 @@ end
 function SimpleBipod:ReadConfiguration()
     local dataContainer = self.dataContainer
     self.raycastDistance = math.max(0, dataContainer.GetFloat("raycastDistance"))
-    self.detectionDelay = math.max(0, dataContainer.GetFloat("detectionDelay"))
+    self.deployKeybind = dataContainer.GetString("deployKeybind"):lower()
     self.kickbackMultiplier = dataContainer.GetFloat("bipodKickbackMultiplier")
     self.snapMultiplier = dataContainer.GetFloat("bipodSnapMultiplier")
     self.spreadMultiplier = dataContainer.GetFloat("bipodSpreadMultiplier")
@@ -140,23 +132,19 @@ function SimpleBipod:OnReloadingChanged(isReloading)
     end
 end
 
-function SimpleBipod:UpdateMountEntry(subWeapon)
-    local mountPoint = nil
-    if subWeapon.isAiming and not subWeapon.isReloading and self:IsStationary() then
-        mountPoint = self:FindMountPoint()
-    end
-    if not mountPoint then
-        self.mountSince = nil
+function SimpleBipod:ToggleMount()
+    if self.isMounted then
+        self:Unmount()
         return
     end
-    self.mountSince = self.mountSince or Time.time
-    if Time.time - self.mountSince >= self.detectionDelay then
+    if self.weapon.activeSubWeapon.isReloading or not self:IsStationary() then return end
+    local mountPoint = self:FindMountPoint()
+    if mountPoint then
         self:Mount(mountPoint)
     end
 end
 
 function SimpleBipod:ShouldUnmount()
-    if Time.time - self.lastAimTime > 0.3 then return true end
     if self:IsMoveInputHeld() then return true end
     if self.actor.isSeated or self.actor.isFallenOver then return true end
 
@@ -194,9 +182,9 @@ function SimpleBipod:Mount(mountPoint)
     local anchorRest = self.anchor.position - self.weaponOffset * self.offsetWeight
     local weapon = self.weapon
     self.isMounted = true
-    self.mountSince = nil
     self.mountPoint = mountPoint
     self.mountAnchorLocal = self.eyeRoot.InverseTransformDirection(anchorRest - baseEye)
+    self.mountAnchorInWeapon = self.transform.InverseTransformPoint(self.anchor.position)
     self.mountEyeHeight = baseEye.y
     self.mountForward = Vector3.ProjectOnPlane(self.eyeRoot.forward, Vector3.up)
     self.mountUpAngle = Vector3.Angle(Vector3.up, self.eyeRoot.forward)
@@ -279,7 +267,8 @@ function SimpleBipod:UpdateOffset()
 end
 
 function SimpleBipod:GetEyeTarget()
-    return self.mountPoint - self.eyeRoot.TransformDirection(self.mountAnchorLocal)
+    local poseShift = self.anchor.position - self.transform.TransformPoint(self.mountAnchorInWeapon)
+    return self.mountPoint - self.eyeRoot.TransformDirection(self.mountAnchorLocal) - poseShift
 end
 
 function SimpleBipod:GetBodyGap()

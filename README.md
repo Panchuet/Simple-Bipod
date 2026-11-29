@@ -1,5 +1,5 @@
 # SimpleBipod.lua
-This script lets players deploy a weapon's bipod on the ground, a wall top or any other surface under its legs. When deployed, the weapon rests on its legs with less recoil and spread, and turning swings the player around the bipod like a turret. It can also make reloads stationary.
+This script lets players press a key to deploy a weapon's bipod on the ground, a wall top or any other surface under its legs, and press it again to fold it. When deployed, the weapon rests on its legs with less recoil and spread, and turning swings the player around the bipod like a turret. It can also make reloads stationary.
 
 ## Step 1: Component Setup
 1. Select the main (root) game object of your weapon in Unity
@@ -13,8 +13,8 @@ This script lets players deploy a weapon's bipod on the ground, a wall top or an
 Open your Data Container and add these 14 keys exactly as written:
 - `raycastDistance` — **Float**
   - Leg length in meters, from `BipodObject` straight down to the feet with the legs deployed (e.g., `0.3`). A surface deploys the bipod only within this distance below `BipodObject`, and the weapon then rests this high above it. **Never set it above `0.4`:** a higher value lifts the weapon and camera into the air when the bipod deploys, and can deploy it while crouched
-- `detectionDelay` — **Float**
-  - Time in seconds the player must aim, stand still and have a surface under the legs before the bipod deploys (e.g., `0.2`). Losing the surface folds it at once
+- `deployKeybind` — **String**
+  - The lowercase letter the player presses to deploy the bipod and presses again to fold it (like `f`). It deploys only while the player stands still with a surface under the legs. Moving or losing the surface folds it at once
 - `bipodKickbackMultiplier` — **Float**
   - Multiplier applied to the weapon's base and random kickback while deployed (e.g., `0.5` for 50% kickback). The bipod never slides back, but the weapon still rocks around it and the view still kicks
 - `bipodSnapMultiplier` — **Float**
