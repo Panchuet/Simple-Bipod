@@ -1,26 +1,27 @@
 behaviour("SimpleBipod")
 
 -- Keys:
---   raycastDistance            (float)  : Leg length in meters, from BipodObject down to the feet (default 0.5)
---   detectionDelay             (float)  : Seconds to aim, stand still and have a surface under the legs before deploying (default 0.2)
---   bipodKickbackMultiplier    (float)  : Multiplier applied to recoilBaseKickback and recoilRandomKickback while deployed (default 1)
---   bipodSnapMultiplier        (float)  : Multiplier applied to recoilSnapMagnitude while deployed (default 1)
---   bipodSpreadMultiplier      (float)  : Multiplier applied to followupSpread maxSpreadAim and maxSpreadHip while deployed (default 1)
---   mountYawLimit              (float)  : Degrees the player can turn left or right while deployed, 180 is a full circle (default 180)
---   mountPitchLimit            (float)  : Degrees the player can look up or down while deployed (default 20)
---   mountSensitivityMultiplier (float)  : Multiplier applied to aim sensitivity while deployed (default 1)
+--   raycastDistance            (float)  : Leg length in meters, from BipodObject down to the feet
+--   detectionDelay             (float)  : Seconds to aim, stand still and have a surface under the legs before deploying
+--   bipodKickbackMultiplier    (float)  : Multiplier applied to recoilBaseKickback and recoilRandomKickback while deployed
+--   bipodSnapMultiplier        (float)  : Multiplier applied to recoilSnapMagnitude while deployed
+--   bipodSpreadMultiplier      (float)  : Multiplier applied to followupSpread maxSpreadAim and maxSpreadHip while deployed
+--   mountYawLimit              (float)  : Degrees the player can turn left or right while deployed, 180 is a full circle
+--   mountPitchLimit            (float)  : Degrees the player can look up or down while deployed
+--   mountSensitivityMultiplier (float)  : Multiplier applied to aim sensitivity while deployed
 --   enableStationaryReload     (bool)   : If true, a reload forces a crouch and roots the player until it ends
 --   forceProneReload           (bool)   : If true, the stationary reload goes prone instead of crouched
 --   deployParameterName        (string) : Name of the animator trigger parameter for the deploy hand animation
 --   undeployParameterName      (string) : Name of the animator trigger parameter for the fold hand animation
 --   stateParameterName         (string) : Name of the animator int parameter (holds the physical bipod position)
---   stateValues                (string) : Two space-separated ints e.g. "0 1" (0 = folded, 1 = deployed, default "0 1")
+--   stateValues                (string) : Two space-separated ints e.g. "0 1" (0 = folded, 1 = deployed)
 
 function SimpleBipod:Start()
     self.weapon = self.gameObject.GetComponent(Weapon)
-    if not self.weapon or not self.weapon.user or not self.weapon.user.isPlayer then return end
-
     self.dataContainer = self.gameObject.GetComponent(DataContainer)
+    if not self.weapon or not self.dataContainer then return end
+    if not self.weapon.user or not self.weapon.user.isPlayer then return end
+
     self.anchor = self:FindAnchor()
     self:ReadConfiguration()
 
@@ -95,48 +96,35 @@ function SimpleBipod:FindAnchor()
 end
 
 function SimpleBipod:ReadConfiguration()
-    self.raycastDistance = math.max(0, self:ReadFloat("raycastDistance", 0.5))
-    self.detectionDelay = math.max(0, self:ReadFloat("detectionDelay", 0.2))
-    self.kickbackMultiplier = self:ReadFloat("bipodKickbackMultiplier", 1)
-    self.snapMultiplier = self:ReadFloat("bipodSnapMultiplier", 1)
-    self.spreadMultiplier = self:ReadFloat("bipodSpreadMultiplier", 1)
-    self.yawLimit = math.max(0, self:ReadFloat("mountYawLimit", 180))
-    self.pitchLimit = math.max(0, self:ReadFloat("mountPitchLimit", 20))
-    self.sensitivityMultiplier = math.max(0, self:ReadFloat("mountSensitivityMultiplier", 1))
-    self.enableStationaryReload = self:ReadBool("enableStationaryReload")
-    self.reloadStance = self:ReadBool("forceProneReload") and Stance.Prone or Stance.Crouch
+    local dataContainer = self.dataContainer
+    self.raycastDistance = math.max(0, dataContainer.GetFloat("raycastDistance"))
+    self.detectionDelay = math.max(0, dataContainer.GetFloat("detectionDelay"))
+    self.kickbackMultiplier = dataContainer.GetFloat("bipodKickbackMultiplier")
+    self.snapMultiplier = dataContainer.GetFloat("bipodSnapMultiplier")
+    self.spreadMultiplier = dataContainer.GetFloat("bipodSpreadMultiplier")
+    self.yawLimit = math.max(0, dataContainer.GetFloat("mountYawLimit"))
+    self.pitchLimit = math.max(0, dataContainer.GetFloat("mountPitchLimit"))
+    self.sensitivityMultiplier = math.max(0, dataContainer.GetFloat("mountSensitivityMultiplier"))
+    self.enableStationaryReload = dataContainer.GetBool("enableStationaryReload")
+    self.reloadStance = dataContainer.GetBool("forceProneReload") and Stance.Prone or Stance.Crouch
 
-    self.stateParameter = self:ReadParameter("stateParameterName")
     self.deployTrigger = self:ReadParameter("deployParameterName")
     self.undeployTrigger = self:ReadParameter("undeployParameterName")
-    self.foldedState, self.deployedState = self:ReadStateValues()
-end
-
-function SimpleBipod:ReadStateValues()
-    local text = ""
-    if self.dataContainer and self.dataContainer.HasString("stateValues") then
-        text = self.dataContainer.GetString("stateValues") or ""
+    self.stateParameter = self:ReadParameter("stateParameterName")
+    if self.stateParameter then
+        local stateValues = {}
+        for match in (dataContainer.GetString("stateValues") .. " "):gmatch("(.-) ") do
+            table.insert(stateValues, tonumber(match))
+        end
+        self.foldedState, self.deployedState = stateValues[1], stateValues[2]
     end
-    local folded, deployed = text:match("^%s*(-?%d+)%s+(-?%d+)%s*$")
-    if not folded then return 0, 1 end
-    return tonumber(folded), tonumber(deployed)
 end
 
 function SimpleBipod:ReadParameter(id)
-    if not self.weapon.animator or not self.dataContainer or not self.dataContainer.HasString(id) then return nil end
+    if not self.weapon.animator or not self.dataContainer.HasString(id) then return nil end
     local name = self.dataContainer.GetString(id)
-    if not name or name == "" then return nil end
+    if name == "" then return nil end
     return Animator.StringToHash(name)
-end
-
-function SimpleBipod:ReadFloat(id, default)
-    if not self.dataContainer or not self.dataContainer.HasFloat(id) then return default end
-    return self.dataContainer.GetFloat(id)
-end
-
-function SimpleBipod:ReadBool(id)
-    if not self.dataContainer or not self.dataContainer.HasBool(id) then return false end
-    return self.dataContainer.GetBool(id)
 end
 
 function SimpleBipod:MonitorReloading()

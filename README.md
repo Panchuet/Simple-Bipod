@@ -10,27 +10,27 @@ This script lets players deploy a weapon's bipod on the ground, a wall top or an
 6. Create a child GameObject under your weapon and name it exactly `BipodObject`. Place it where the legs join the weapon in the aim pose, right above the feet. Parent it to whatever carries the legs: the weapon root, or the animated gun body if the legs are part of the gun model. Tip: right-click your gun mesh's `Transform` component and select `Copy Component`, then right-click the `Transform` of `BipodObject` and select `Paste Component Values`, and slide it into place. Without `BipodObject` the bipod is off, but stationary reload still works
 
 ## Step 2: Data Container Setup
-Open your Data Container and add any of these 14 keys exactly as written. A missing key uses its default:
+Open your Data Container and add these 14 keys exactly as written:
 - `raycastDistance` — **Float**
-  - Leg length in meters, from `BipodObject` down to the feet in the deployed pose (e.g., `0.5`). A surface deploys the bipod only within this distance below `BipodObject`, and the weapon then rests this high above it. Default `0.5`
+  - Leg length in meters, from `BipodObject` down to the feet in the deployed pose (e.g., `0.5`). A surface deploys the bipod only within this distance below `BipodObject`, and the weapon then rests this high above it
 - `detectionDelay` — **Float**
-  - Time in seconds the player must aim, stand still and have a surface under the legs before the bipod deploys (e.g., `0.2`). Losing the surface folds it at once. Default `0.2`
+  - Time in seconds the player must aim, stand still and have a surface under the legs before the bipod deploys (e.g., `0.2`). Losing the surface folds it at once
 - `bipodKickbackMultiplier` — **Float**
-  - Multiplier applied to the weapon's base and random kickback while deployed (e.g., `0.5` for 50% kickback). The bipod never slides back, but the weapon still rocks around it and the view still kicks. Default `1`
+  - Multiplier applied to the weapon's base and random kickback while deployed (e.g., `0.5` for 50% kickback). The bipod never slides back, but the weapon still rocks around it and the view still kicks
 - `bipodSnapMultiplier` — **Float**
-  - Multiplier applied to the weapon's recoil snap while deployed (e.g., `0.5` for 50% snap). Default `1`
+  - Multiplier applied to the weapon's recoil snap while deployed (e.g., `0.5` for 50% snap)
 - `bipodSpreadMultiplier` — **Float**
-  - Multiplier applied to the follow-up spread caps (aim and hip) while deployed (e.g., `0.5` for 50% spread cap). First-shot spread does not change. Default `1`
+  - Multiplier applied to the follow-up spread caps (aim and hip) while deployed (e.g., `0.5` for 50% spread cap). First-shot spread does not change
 - `mountYawLimit` — **Float**
-  - Degrees the player can turn left or right while deployed. `180` is a full circle. Default `180`
+  - Degrees the player can turn left or right while deployed. `180` is a full circle
 - `mountPitchLimit` — **Float**
-  - Degrees the player can look up or down while deployed. Default `20`
+  - Degrees the player can look up or down while deployed (e.g., `20`)
 - `mountSensitivityMultiplier` — **Float**
-  - Multiplier applied to aim sensitivity while deployed, for a heavier traverse. Default `1`
+  - Multiplier applied to aim sensitivity while deployed, for a heavier traverse (e.g., `0.5` for 50% sensitivity)
 - `enableStationaryReload` — **Bool**
-  - True (Checked): A reload forces a crouch and roots the player until it ends. False (Unchecked): Reloads work as normal. Default False
+  - True (Checked): A reload forces a crouch and roots the player until it ends. False (Unchecked): Reloads work as normal
 - `forceProneReload` — **Bool**
-  - True (Checked): The stationary reload goes prone. False (Unchecked): It goes into a crouch. Default False
+  - True (Checked): The stationary reload goes prone. False (Unchecked): It goes into a crouch
 - `deployParameterName` — **String**
   - The exact name of the Trigger parameter you will make in your Animator for the deploying hand animation (Step 3). Leave it out for no hand animation
 - `undeployParameterName` — **String**
@@ -38,7 +38,7 @@ Open your Data Container and add any of these 14 keys exactly as written. A miss
 - `stateParameterName` — **String**
   - The exact name of the Int parameter you will make in your Animator (Step 3). Leave it out for no leg animation
 - `stateValues` — **String**
-  - Two numbers separated by a single space (like `0 1`). The first number is for Folded (State 0), and the second number is for Deployed (State 1). Default `0 1`
+  - Two numbers separated by a single space (like `0 1`). The first number is for Folded (State 0), and the second number is for Deployed (State 1)
 
 ## Step 3: Animator Setup
 Open your Animator's Parameters tab and add three new entries:
