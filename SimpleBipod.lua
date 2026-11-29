@@ -1,7 +1,7 @@
 behaviour("SimpleBipod")
 
 -- Keys:
---   raycastDistance            (float)  : Leg length in meters, from BipodObject down to the feet
+--   raycastDistance            (float)  : Leg length in meters, from BipodObject down to the feet, never above 0.4
 --   detectionDelay             (float)  : Seconds to aim, stand still and have a surface under the legs before deploying
 --   bipodKickbackMultiplier    (float)  : Multiplier applied to recoilBaseKickback and recoilRandomKickback while deployed
 --   bipodSnapMultiplier        (float)  : Multiplier applied to recoilSnapMagnitude while deployed

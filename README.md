@@ -12,7 +12,7 @@ This script lets players deploy a weapon's bipod on the ground, a wall top or an
 ## Step 2: Data Container Setup
 Open your Data Container and add these 14 keys exactly as written:
 - `raycastDistance` — **Float**
-  - Leg length in meters, from `BipodObject` down to the feet in the deployed pose (e.g., `0.5`). A surface deploys the bipod only within this distance below `BipodObject`, and the weapon then rests this high above it
+  - Leg length in meters, from `BipodObject` straight down to the feet with the legs deployed (e.g., `0.3`). A surface deploys the bipod only within this distance below `BipodObject`, and the weapon then rests this high above it. **Never set it above `0.4`:** a higher value lifts the weapon and camera into the air when the bipod deploys, and can deploy it while crouched
 - `detectionDelay` — **Float**
   - Time in seconds the player must aim, stand still and have a surface under the legs before the bipod deploys (e.g., `0.2`). Losing the surface folds it at once
 - `bipodKickbackMultiplier` — **Float**
