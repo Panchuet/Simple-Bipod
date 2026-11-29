@@ -14,7 +14,7 @@ Open your Data Container and add any of these 14 keys exactly as written. A miss
 - `raycastDistance` — **Float**
   - Leg length in meters, from `BipodObject` down to the feet in the deployed pose (e.g., `0.5`). A surface deploys the bipod only within this distance below `BipodObject`, and the weapon then rests this high above it. Default `0.5`
 - `detectionDelay` — **Float**
-  - Time in seconds the player must aim, stand still and have a surface under the legs before the bipod deploys (e.g., `0.2`). Losing the surface folds it after 0.15 seconds. Default `0.2`
+  - Time in seconds the player must aim, stand still and have a surface under the legs before the bipod deploys (e.g., `0.2`). Losing the surface folds it at once. Default `0.2`
 - `bipodKickbackMultiplier` — **Float**
   - Multiplier applied to the weapon's base and random kickback while deployed (e.g., `0.5` for 50% kickback). The bipod never slides back, but the weapon still rocks around it and the view still kicks. Default `1`
 - `bipodSnapMultiplier` — **Float**
